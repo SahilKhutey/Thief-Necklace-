@@ -3,12 +3,16 @@
 ## Environment
 
 - Unity Editor: `6000.3.0f1` (`ProjectSettings/ProjectVersion.txt`).
-- Package manifest currently lists Unity Test Framework `1.4.6` only.
+- Package manifest includes Unity Test Framework `1.4.6` and the built-in audio, UI Toolkit, native UI Toolkit, and particle-system modules used by project scripts.
 - There is no connected Unity Cloud project, NGO/Relay package, online backend, or production credentials in this project.
 
 ## Open and run
 
-Open the repository root as the Unity project through Unity Hub. Allow import/package resolution to finish and inspect Console diagnostics. The project uses an editor initialization path to create a Bootstrap scene/default scenario assets on first open; verify those generated assets before pressing Play. From the main menu, choose 4, 5, or 6 local players and set a match seed (10001 by default) to reproduce the same five-round scenario sequence.
+Open the repository root as the Unity project through Unity Hub. Sign in and activate a valid Unity Editor license before running batch builds. Allow import/package resolution to finish and inspect Console diagnostics. The project uses an editor initialization path to create a Bootstrap scene/default scenario assets on first open; verify those generated assets before pressing Play. From the main menu, choose 4, 5, or 6 local players and set a match seed (10001 by default) to reproduce the same five-round scenario sequence.
+
+## Build a local Windows development player
+
+Install Unity Editor `6000.3.0f1` with Windows Build Support, activate it in Unity Hub, then run `./Build-WindowsDevelopment.ps1`, or pass the editor executable with `-UnityEditorPath`. The script makes an isolated copy, omitting `Assets/ThiefAndTheNecklace/Visual` and `Assets/ThiefAndTheNecklace/Tests`, prepares the Bootstrap scene and scenario assets, builds for `StandaloneWindows64`, and copies the player to `Builds/WindowsDevelopment/ThiefAndTheNecklace.exe`. This target uses the offline prototype UI; it is not the newer Visual presentation layer. The Unity log is written to `Production/Logs/windows-development-build.log`. This is a local development build, not a release candidate; its presence does not satisfy GW18's provider, security, multiplayer, platform, or sign-off gates. The build attempt on 2026-10-30 could not produce a player because Unity reported that no valid editor license was available. The full project still has unresolved compile errors in the excluded visual presentation layer and stale EditMode test sources.
 
 ## Validation order
 

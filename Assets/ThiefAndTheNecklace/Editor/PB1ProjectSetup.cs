@@ -18,10 +18,11 @@ namespace ThiefAndTheNecklace.Editor
 
         static PB1ProjectSetup()
         {
-            EditorApplication.delayCall += EnsureBootstrapScene;
+            EditorApplication.delayCall += PrepareForBuild;
         }
 
-        private static void EnsureBootstrapScene()
+        /// <summary>Synchronously creates the local playable scene and default assets before CLI or menu builds.</summary>
+        public static void PrepareForBuild()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (!File.Exists(ScenarioRegistryPath)) ScenarioBuilderWindow.CreateDefaultAssets();
