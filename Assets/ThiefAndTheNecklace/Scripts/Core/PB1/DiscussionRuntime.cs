@@ -173,6 +173,7 @@ namespace ThiefAndTheNecklace.PB1
         private readonly HashSet<int> connectedAtStart = new HashSet<int>();
         private readonly DiscussionState state = new DiscussionState();
         public float DurationSeconds => config.DurationSeconds;
+        public float VotingDurationSeconds => config.VotingDurationSeconds;
         public bool AllowEarlyVote => config.AllowEarlyVote;
         public int EarlyVoteConfirmationsRequired => config.EarlyVoteConfirmationsRequired;
         public bool HasEvidenceBackedContradictions => state.Contradictions.Count > 0;

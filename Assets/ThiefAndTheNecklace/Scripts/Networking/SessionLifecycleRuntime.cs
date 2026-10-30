@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using ThiefAndTheNecklace.PB1;
 
@@ -255,7 +256,7 @@ namespace ThiefAndTheNecklace.Networking
         public int RoundIndex { get; private set; }
         public int TotalRounds { get; private set; }
         public SessionMatchStatus Status { get; private set; }
-        public RoundPhase Phase { get; private set; }
+        public ThiefAndTheNecklace.PB1.RoundPhase Phase { get; private set; }
         public IReadOnlyList<MatchScoreRow> Scores { get; private set; }
         public MatchResultSnapshot Result { get; private set; }
         public IReadOnlyList<string> RematchRequestPlayerIds { get; private set; }
@@ -279,7 +280,7 @@ namespace ThiefAndTheNecklace.Networking
             TotalRounds = room.Configuration.TotalRounds;
             Status = room.MatchStatus;
             RequiresPrivateInformationAcknowledgement = room.Configuration.RequirePrivateInformationAcknowledgement;
-            Phase = room.Match == null ? RoundPhase.Waiting : room.Match.Runtime.State.Match.CurrentRoundState.Phase;
+            Phase = room.Match == null ? ThiefAndTheNecklace.PB1.RoundPhase.Waiting : room.Match.Runtime.State.Match.CurrentRoundState.Phase;
             Scores = Array.AsReadOnly(CurrentScores(room).ToArray());
             Result = room.MatchStatus == SessionMatchStatus.Completed ? room.LastResult : null;
             RematchRequestPlayerIds=Array.AsReadOnly(room.RematchRequests.OrderBy(id => id, StringComparer.Ordinal).ToArray());
@@ -287,7 +288,7 @@ namespace ThiefAndTheNecklace.Networking
             RoundResult=currentRoundResult == null ? null : new SessionRoundResultSnapshot(currentRoundResult, room.Match.PlayerIds.AsReadOnly());
             RoundHistory=room.Match == null ? Array.AsReadOnly(new SessionRoundResultSnapshot[0])
                 : Array.AsReadOnly(room.Match.Runtime.GetRoundHistory().Select(result => new SessionRoundResultSnapshot(result, room.Match.PlayerIds.AsReadOnly())).ToArray());
-            var advance=room.Match == null ? null : room.Match.Runtime.State.Match.CurrentRoundState.Phase == RoundPhase.Results
+            var advance=room.Match == null ? null : room.Match.Runtime.State.Match.CurrentRoundState.Phase == ThiefAndTheNecklace.PB1.RoundPhase.Results
                 ? room.Match.Runtime.GetCurrentRoundAdvanceState() : null;
             ReadyToContinuePlayerIds=Array.AsReadOnly(advance == null ? new string[0]
                 : advance.ReadyPlayers.Select(id => room.Match.PlayerIds[id-1]).ToArray());
@@ -1312,7 +1313,7 @@ namespace ThiefAndTheNecklace.Networking
                 if (room.Match == null || room.MatchStatus != SessionMatchStatus.Active)
                     return Failure<MatchSessionSnapshot>(NetworkGameError.InvalidState, "There is no active match ready for discussion.");
                 var runtimeMatch = room.Match.Runtime.State.Match;
-                if (runtimeMatch.CurrentRoundState.Phase != RoundPhase.PrivateReveal)
+                if (runtimeMatch.CurrentRoundState.Phase != ThiefAndTheNecklace.PB1.RoundPhase.PrivateReveal)
                     return Failure<MatchSessionSnapshot>(NetworkGameError.InvalidState, "Discussion can only begin after private-role reveal.");
                 if (room.Configuration.RequirePrivateInformationAcknowledgement
                     && (!runtimeMatch.Players.Any(player => player.Connected)
@@ -1459,7 +1460,7 @@ namespace ThiefAndTheNecklace.Networking
                 if (!string.Equals(room.HostPlayerId, member.PlayerId, StringComparison.Ordinal))
                     return Failure<MatchSessionSnapshot>(NetworkGameError.NotRoomAuthority, "Only the room authority can acknowledge reveal presentation.");
                 if (room.Match == null || room.MatchStatus != SessionMatchStatus.Active
-                    || room.Match.Runtime.State.Match.CurrentRoundState.Phase != RoundPhase.Reveal)
+                    || room.Match.Runtime.State.Match.CurrentRoundState.Phase != ThiefAndTheNecklace.PB1.RoundPhase.Reveal)
                     return Failure<MatchSessionSnapshot>(NetworkGameError.InvalidPhase, "Reveal presentation can be acknowledged only during the active reveal phase.");
                 match=room.Match;
             }
@@ -1502,7 +1503,16 @@ namespace ThiefAndTheNecklace.Networking
             CoreGameRuntime runtime; int playerIndex; string message;
             var error=ResolveDiscussionParticipant(roomId, authenticatedPlayerId, true, out runtime, out playerIndex, out message);
             if (error != NetworkGameError.None) return Failure<DiscussionMessage>(error, message);
-            try { return NetworkOperationResult<DiscussionMessage>.Success(runtime.SendChatMessage(playerIndex, text)); }
+            try
+            {
+                var sent = runtime.SendChatMessage(playerIndex, text);
+                return NetworkOperationResult<ThiefAndTheNecklace.DiscussionMessage>.Success(new ThiefAndTheNecklace.DiscussionMessage
+                {
+                    SenderId = sent.PlayerId.ToString(),
+                    Text = sent.Text,
+                    Sequence = checked((int)sent.Sequence)
+                });
+            }
             catch (ArgumentException exception) { return Failure<DiscussionMessage>(NetworkGameError.InvalidChat, exception.Message); }
             catch (InvalidOperationException exception) { return Failure<DiscussionMessage>(exception.Message.Contains("rate limit") ? NetworkGameError.RateLimited : NetworkGameError.InvalidPhase, exception.Message); }
         }
@@ -1577,7 +1587,7 @@ namespace ThiefAndTheNecklace.Networking
             CoreGameRuntime runtime; int playerIndex; string message;
             var error=ResolveDiscussionParticipant(roomId, authenticatedPlayerId, false, out runtime, out playerIndex, out message);
             if (error != NetworkGameError.None) return Failure<SessionVotingSnapshot>(error, message);
-            if (runtime.State.Match.CurrentRoundState.Phase != RoundPhase.Voting) return Failure<SessionVotingSnapshot>(NetworkGameError.InvalidPhase, "Voting is not active.");
+            if (runtime.State.Match.CurrentRoundState.Phase != ThiefAndTheNecklace.PB1.RoundPhase.Voting) return Failure<SessionVotingSnapshot>(NetworkGameError.InvalidPhase, "Voting is not active.");
             CoreSessionMatch match;
             lock (_gate) { SessionRoom room; if (!TryGetRoom(roomId, out room) || room.Match == null) return Failure<SessionVotingSnapshot>(NetworkGameError.InvalidState, "Match is no longer active."); match=room.Match; }
             return NetworkOperationResult<SessionVotingSnapshot>.Success(new SessionVotingSnapshot(runtime, playerIndex, match.PlayerIds));
@@ -1592,7 +1602,7 @@ namespace ThiefAndTheNecklace.Networking
             {
                 runtime.AdvanceVotingTimer();
                 var finalized=runtime.GetFinalizedVotes();
-                if (finalized != null && runtime.State.Match.CurrentRoundState.Phase == RoundPhase.Voting)
+                if (finalized != null && runtime.State.Match.CurrentRoundState.Phase == ThiefAndTheNecklace.PB1.RoundPhase.Voting)
                     runtime.ResolveVote(finalized.VoteSequence);
             }
         }
@@ -1708,9 +1718,9 @@ namespace ThiefAndTheNecklace.Networking
                 if (room.Match == null || room.MatchStatus != SessionMatchStatus.Active || !room.Match.PlayerIds.Contains(member.PlayerId))
                 { message="There is no active match for this room member."; return NetworkGameError.InvalidState; }
                 var phase=room.Match.Runtime.State.Match.CurrentRoundState.Phase;
-                if (requireDiscussion && phase != RoundPhase.Discussion)
+                if (requireDiscussion && phase != ThiefAndTheNecklace.PB1.RoundPhase.Discussion)
                 { message="Discussion is not active."; return NetworkGameError.InvalidPhase; }
-                if (!requireDiscussion && phase != RoundPhase.Discussion && phase != RoundPhase.Voting)
+                if (!requireDiscussion && phase != ThiefAndTheNecklace.PB1.RoundPhase.Discussion && phase != ThiefAndTheNecklace.PB1.RoundPhase.Voting)
                 { message="Discussion history is unavailable in this phase."; return NetworkGameError.InvalidPhase; }
                 runtime=room.Match.Runtime;
                 playerIndex=room.Match.PlayerIds.IndexOf(member.PlayerId) + 1;

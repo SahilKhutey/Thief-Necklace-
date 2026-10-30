@@ -351,7 +351,6 @@ namespace ThiefAndTheNecklace.PB1
             PlayerNames=Array.AsReadOnly(copy); Seed=seed; TotalRounds=totalRounds; Difficulty=difficulty;
             RequirePrivateInformationAcknowledgement=requirePrivateInformationAcknowledgement;
         }
-        public bool RequirePrivateInformationAcknowledgement { get; }
     }
 
     public sealed class GameComposition : IDisposable

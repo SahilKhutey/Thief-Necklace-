@@ -6,14 +6,18 @@ namespace ThiefAndTheNecklace
     public enum RoundPhase
     {
         None,
+        Waiting,
         Intro,
+        Starting,
         PrivateReveal,
         Discussion,
         Voting,
         VoteResolution,
         Reveal,
         Scoring,
+        Results,
         RoundEnd,
+        NextRound,
         MatchEnd
     }
 

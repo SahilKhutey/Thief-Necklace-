@@ -18,8 +18,6 @@ namespace ThiefAndTheNecklace.Networking
         public IReadOnlyList<string> OrderedPlayerIds => _seatOrder.ToArray();
         public int ConnectedCount => _players.Values.Count(p => p.Connected);
         public bool MatchStarted => _matchStarted;
-        public int MinimumPlayers => _minimumPlayers;
-        public int MaximumPlayers => _maximumPlayers;
 
         public NetworkPlayerRegistry() : this(MinimumPlayers, MaximumPlayers) { }
 

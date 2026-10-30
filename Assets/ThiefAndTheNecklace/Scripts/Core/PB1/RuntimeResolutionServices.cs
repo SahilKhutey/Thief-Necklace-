@@ -49,7 +49,7 @@ namespace ThiefAndTheNecklace.PB1
             var thief=state.Match.Players.SingleOrDefault(p => p.IsThief);
             if (thief == null || state.Match.Players.Count(p => p.IsThief) != 1) throw new InvalidOperationException("Scoring requires exactly one Thief.");
             foreach (var player in state.Match.Players) player.RoundScore=0;
-            if (round.ThiefEscaped) thief.RoundScore=state.Match.Players.Where(p => !p.IsThief).Sum(GetRoleValue);
+            if (round.ThiefEscaped) thief.RoundScore=state.Match.Players.Where(p => !p.IsThief).Sum(p => GetRoleValue(p.Role));
             else
             {
                 foreach (var voter in state.Match.Players.Where(p => !p.IsThief && p.Vote.TargetPlayerId == thief.PlayerId)) voter.RoundScore=GetRoleValue(voter.Role);
