@@ -2,11 +2,11 @@
 
 ## Current state
 
-This repository contains an offline four-to-six-player pass-and-play Unity prototype, scenario-generation code, test source files, and a series of architecture/control-plane foundations. It is **not** an online product or production release candidate.
+This repository contains an offline four-to-six-player pass-and-play Unity prototype, scenario-generation code, test source files, and a series of architecture/control-plane foundations. It is **not** an online product or production release candidate. No successful Unity build or test run is recorded. The last documented Windows build attempts (2026-10-29/30) ended in compiler errors or an inactive editor license; no Unity player was produced.
 
 | Area | In repository | Verified status |
 |---|---|---|
-| Core match flow | Offline 4–6 player local UI and core rules; five-round match; seeded scenarios | Not compiled or run in the current environment |
+| Core match flow | Offline 4–6 player local UI and core rules; five-round match; seeded scenarios | Source present; no successful Unity compile or play session recorded |
 | Scenario generation | Seeded generator, authored templates, validator | Source present; Unity and mass-validation evidence not recorded |
 | Multiplayer | Authority and routing contracts | No NGO/Relay/Auth/session adapter or online client |
 | Backend | Match/profile/matchmaking/moderation contracts | No backend host, database, or provider adapter |
@@ -15,7 +15,7 @@ This repository contains an offline four-to-six-player pass-and-play Unity proto
 | Logging | Allowlisted structured logger contract | No persistent or remote sink, retention policy, or operational dashboard |
 | Release | Checklist, beta, threat, and operations templates | No built RC, CI release flow, beta cohort, platform certification, or sign-offs |
 
-The final checklist and PB9 release gate are intentionally **BLOCKED / NO-GO** until candidate-specific evidence exists. A design document or source contract is not proof that the system is integrated or working.
+The final checklist and PB9 release gate are intentionally **BLOCKED / NO-GO** until candidate-specific evidence exists. A design document or source contract is not proof that the system is integrated or working. Build logs and editor state are machine-local and are not committed as release evidence.
 
 ## Immediate path
 

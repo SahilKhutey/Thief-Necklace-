@@ -14,6 +14,10 @@ The first sandboxed batch attempt failed while Unity's build-report service open
 - `Assets/ThiefAndTheNecklace/Editor/PB1ProjectSetup.cs` exposes synchronous bootstrap preparation for the command-line build.
 - `Assets/ThiefAndTheNecklace/Editor/BuildAutomation.cs` builds the enabled scene list for `StandaloneWindows64` with Development Build enabled.
 - `Build-WindowsDevelopment.ps1` locates the pinned editor (or detected `6000.6.7f1` fallback), creates the isolated offline-prototype build input, invokes Unity, and copies the player artifacts into the expected output directory.
+
+## Current helper location
+
+The helper was moved to `Tools/Build-WindowsDevelopment.ps1` during repository organization on 2026-12-17. The build behavior and the historical command above describe the earlier checkout layout; use the current path from the repository root.
 - Expected output: `Builds/WindowsDevelopment/ThiefAndTheNecklace.exe`.
 - Unity log: `Production/Logs/windows-development-build.log`.
 

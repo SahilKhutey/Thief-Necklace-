@@ -3,7 +3,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$projectRoot = (Resolve-Path $PSScriptRoot).Path
+$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $expectedVersion = (Get-Content -LiteralPath (Join-Path $projectRoot 'ProjectSettings\ProjectVersion.txt') |
     Where-Object { $_ -match '^m_EditorVersion:' } | Select-Object -First 1) -replace '^m_EditorVersion:\s*', ''
 
@@ -33,6 +33,11 @@ $excluded = @(
     (Join-Path $projectRoot 'obj'),
     (Join-Path $projectRoot 'Builds'),
     (Join-Path $projectRoot 'Logs'),
+    (Join-Path $projectRoot 'Docs'),
+    (Join-Path $projectRoot 'Demo'),
+    (Join-Path $projectRoot 'Production'),
+    (Join-Path $projectRoot 'Release'),
+    (Join-Path $projectRoot 'Tools'),
     (Join-Path $projectRoot 'Assets\ThiefAndTheNecklace\Tests'),
     (Join-Path $projectRoot 'Assets\ThiefAndTheNecklace\Visual')
 )

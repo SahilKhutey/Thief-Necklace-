@@ -2,7 +2,7 @@
 
 ## Before changing code
 
-- Read the relevant P1–P9 design spec and PB implementation notes.
+- Read the relevant specification in `Docs/Design/` and implementation note in `Docs/Implementation/`.
 - Preserve the offline-only boundary unless a network provider is selected and integrated deliberately.
 - Keep game truth/secret data out of public snapshots, logs, telemetry, and UI state beyond the authorized player.
 - Avoid changing vote/scoring/progression rules without updating the design docs and release traceability.

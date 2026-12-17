@@ -1,6 +1,6 @@
 # PB1 core mechanics implementation
 
-This note maps the PB1 pasted build brief to the current Unity project. Unity Editor compilation and Edit Mode execution are not claimed; see [Build and validation](Docs/BUILDING.md).
+This note maps the PB1 build brief to the current Unity project. Unity Editor compilation and Edit Mode execution are not claimed; see [Build and validation](../BUILDING.md).
 
 ## PB1.2 deduction and scenario truth
 

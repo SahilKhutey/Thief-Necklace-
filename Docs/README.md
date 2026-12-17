@@ -1,15 +1,25 @@
-# Documentation
+# Documentation index
 
-- [Project status](PROJECT_STATUS.md) — what exists, what is unverified, and what blocks release.
-- [PB1 core mechanics](../PB1-Implementation-Status.md) — implementation map, role-rule interpretation, and verification boundary.
+## Start here
+
+- [Project status](PROJECT_STATUS.md) — implemented scope, verification boundary, and release blockers.
+- [Build and validation](BUILDING.md) — open the Unity project, build locally, and understand the evidence required for a release.
+- [Browser demo guide](../Demo/Browser/README.txt) — play the standalone demo and package the itch.io upload.
+
+## Project references
+
+- [Design documents](Design/README.md) — P1–P9 plans and the original game design document.
+- [Implementation notes](Implementation/README.md) — PB implementation maps, limits, and verification status.
 - [Architecture](ARCHITECTURE.md) — systems, data flow, and trust boundaries.
-- [Content workflow](CONTENT_WORKFLOW.md) — authoring and validating mysteries/content packages.
-- [Build and validation](BUILDING.md) — Unity setup and candidate verification sequence.
-- [Contributing](CONTRIBUTING.md) — repository workflow and quality expectations.
-- [Releases and tags](RELEASES_AND_TAGS.md) — versioning, tag, artifact, and release evidence policy.
-- [Security](../SECURITY.md) — vulnerability reporting guidance.
-- [PB9 release evidence](../Release/PB9/README.md) — candidate/beta/go-no-go records.
-- [PB10 implementation notes](../PB10-Implementation-Notes.md) — live content foundation and deployment boundary.
-- [Final checklist](../Production/Finalization/README.md) and [logging records](../Production/Logs/README.md).
+- [Content workflow](CONTENT_WORKFLOW.md) — authoring and validating mystery content.
+- [Contribution guide](CONTRIBUTING.md) — source, documentation, and review expectations.
+- [Release and tag policy](RELEASES_AND_TAGS.md) — versioning, artifacts, and release evidence.
+- [Security policy](../SECURITY.md) — reporting guidance.
 
-Design specifications P1–P9 and the original GDD PDF are in the repository root. Implementation notes PB5–PB10 distinguish local code from connected production systems.
+## Production records
+
+- [Gameplay workflows](../Production/Gameplay/GW0-Gameplay-Workflow-Foundation.md) — GW0–GW18 specifications and implementation contracts.
+- [Finalization checklist](../Production/Finalization/README.md) — release checklist and sign-off templates.
+- [Release evidence pack](../Release/PB9/README.md) — beta, threat, validation, and go/no-go records.
+- [Live operations foundation](../Release/PB10/README.md) — policy and content change records.
+- Development and build records are kept in `Production/Task-Logs/`.

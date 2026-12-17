@@ -1,72 +1,61 @@
 # Thief & the Necklace
 
-A Unity social-deduction card game prototype about reconstructing a royal mystery through private clues, free-form discussion, bluffing, voting, and reveal.
+A Unity social deduction game about reconstructing a royal mystery through private clues, discussion, bluffing, voting, and a reveal.
 
-> **Project status: development prototype — not a release candidate.** The local pass-and-play flow and several architecture foundations are in the repository. Online multiplayer, authentication, matchmaking, cloud profiles/rewards, production analytics, release operations, and live content publishing are not connected. Unity compilation and playability have not been verified in this authoring environment.
+> **Status: development prototype.** The repository contains an offline Unity prototype, game-system foundations, and a separate browser proof of idea. It is not a production release candidate. Online play, backend services, platform certification, and release evidence are not complete.
 
-## The game
+## Play the browser demo
 
-Each round gives players different roles and private information about an incident. One player is secretly the Thief. The group compares accounts, asks questions, identifies inconsistencies, votes, and sees the truth and score.
+Open [the standalone browser demo](Demo/Browser/ThiefAndTheNecklace.html) in a current browser. It runs locally without installation, an account, a server, or internet access. The demo has five mystery rounds, a private role and clue, discussion, voting and runoff, reveals, and match scoring. Its three computer rivals use simulated votes; they do not reason over clues.
 
-**Round loop:** Scenario → secret role and situation → discussion → vote/runoff → reveal → score.
+See [the browser demo guide](Demo/Browser/README.txt) for local use and itch.io packaging. The browser demo is a lightweight adaptation and is not a Unity export.
 
-The design goal is to reward building a coherent story from overlapping evidence, not selecting the most suspicious-looking role.
+## Open the Unity project
 
-## Current implementation
+1. Install Unity Editor `6000.3.0f1` or a compatible Unity 6.3 LTS patch.
+2. Open this repository root in Unity Hub and allow package resolution to finish.
+3. Inspect the Unity Console for import and compiler errors. First-open initialization may create the Bootstrap scene and default scenario assets.
+4. If initialization succeeds, open the generated Bootstrap scene and try **Play Local · 4 Players**.
 
-- Unity 6.3 project metadata (`6000.3.0f1`); Package Manager lists Unity Test Framework.
-- Offline four-to-six-player pass-and-play prototype with a five-round match, configurable deterministic seed, and authored UI/runtime flow. The Thief is a hidden objective layered over a normal role.
-- Seeded scenario generator and scenario validator for 4–6 players, with authored mystery templates.
-- PB2 networking/authority contracts, PB8 backend/security service seams, and PB10 live-content operations model. These are foundations, not connected production services.
-- Local progression/profile foundations.
-- Release evidence checklist and privacy-safe structured logging contract.
+Read [Build and validation](Docs/BUILDING.md) before creating a player. The current checkout has no verified Unity build or test run. A prior Windows build attempt was blocked by Unity licensing; see [project status](Docs/PROJECT_STATUS.md) and the [build task log](Production/Task-Logs/Windows-Development-Build-2026-10-29.md).
 
-See [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) for the verified scope and blockers. Do not treat PB1–PB10 labels as claims that online production milestones passed.
+## Project scope
 
-## Open in Unity
+- Local Unity prototype for four to six players, with a five-round match and seeded scenario generation.
+- Core rules and test source are present; current Unity compilation and playability remain unverified.
+- Networking, backend, profile, and live-operations code provides integration contracts and in-memory foundations. No provider or online service is connected.
+- The finalization checklist is a release gate, not a passed certification record.
 
-1. Install Unity **6000.3.0f1** or a compatible Unity 6.3 LTS patch.
-2. Open this repository folder in Unity Hub and allow packages to resolve.
-3. Review the Console for import/compiler errors. The editor initialization flow may create the Bootstrap scene and default scenario assets on first open.
-4. Open the generated Bootstrap scene and try **Play Local · 4 Players** if initialization completes.
-5. Use **Window → General → Test Runner** to run Edit Mode tests before accepting any candidate build.
+See [Project status](Docs/PROJECT_STATUS.md) for the current scope and release blockers.
 
-The steps above are setup guidance, not evidence that this checkout has compiled or run successfully. The Unity Editor was unavailable when these files were prepared. Read [Docs/BUILDING.md](Docs/BUILDING.md) before producing a build.
+## Repository map
+
+```text
+Assets/                         Unity scripts, content, visual layer, and test sources
+Packages/                       Unity package manifest
+ProjectSettings/                Unity project configuration
+Demo/Browser/                   Browser proof of idea and package source
+Docs/                            Project guides and reference material
+  Design/                        P1–P9 design documents and original GDD
+  Implementation/                PB implementation maps and notes
+Production/Gameplay/             GW0–GW18 gameplay and production workflows
+Production/Finalization/         Release checklist and sign-off templates
+Production/Task-Logs/            Development and build records
+Release/                         PB9/PB10 release and operations templates
+Tools/                           Local development build helper
+```
 
 ## Documentation
 
 - [Documentation index](Docs/README.md)
-- [Project status and release blockers](Docs/PROJECT_STATUS.md)
-- [Architecture and trust boundaries](Docs/ARCHITECTURE.md)
-- [Scenario/content workflow](Docs/CONTENT_WORKFLOW.md)
+- [Design documents](Docs/Design/README.md)
+- [Implementation notes](Docs/Implementation/README.md)
+- [Architecture](Docs/ARCHITECTURE.md)
 - [Build and validation](Docs/BUILDING.md)
-- [Contribution workflow](Docs/CONTRIBUTING.md)
-- [Release and tag policy](Docs/RELEASES_AND_TAGS.md)
+- [Contribution guide](Docs/CONTRIBUTING.md)
+- [Release policy](Docs/RELEASES_AND_TAGS.md)
 - [Security reporting](SECURITY.md)
-- [PB9 release evidence pack](Release/PB9/README.md)
-- [PB10 live operations foundation](PB10-Implementation-Notes.md)
-- [Final checklist and logging](Production/Finalization/README.md)
-
-Design source documents remain at the repository root (`P1`–`P9`) alongside the original game design document PDF.
-
-## Repository layout
-
-```text
-Assets/ThiefAndTheNecklace/Scripts/Core       Game rules, scenario generation, and PB1 match core
-Assets/ThiefAndTheNecklace/Scripts/PB1Unity   PB1 ScriptableObjects, timer, reveal, and bootstrap adapters
-Assets/ThiefAndTheNecklace/Scripts/UI         Offline UI and presentation hooks
-Assets/ThiefAndTheNecklace/Scripts/Networking Engine-independent network contracts
-Assets/ThiefAndTheNecklace/Scripts/Backend    Backend service contracts and guardrails
-Assets/ThiefAndTheNecklace/Scripts/Live       Content operations and match pins
-Assets/ThiefAndTheNecklace/Scripts/Logging    Privacy-safe structured logging contract
-Assets/ThiefAndTheNecklace/Tests               Edit Mode test sources (not yet run here)
-Docs/                                          Setup, architecture, content, release docs
-Release/                                       RC/beta/operations evidence templates
-Production/                                    Final checklist and logging templates
-Packages/                                      Unity package manifest
-ProjectSettings/                               Unity project settings
-```
 
 ## License
 
-The project uses a custom **proprietary, commercial permission required** license. See [LICENSE.md](LICENSE.md). It is not an open-source license. Third-party packages and materials remain subject to their own licenses. Because this repository is public, GitHub platform terms separately allow viewing and forking; make the repository private if you need to restrict source access beyond that platform behavior.
+This repository uses a proprietary license; commercial use requires permission. See [LICENSE.md](LICENSE.md). Third-party packages and materials remain subject to their own terms.
