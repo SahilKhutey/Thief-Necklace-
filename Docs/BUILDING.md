@@ -14,6 +14,10 @@ Open the repository root as the Unity project through Unity Hub. Sign in and act
 
 Install Unity Editor `6000.3.0f1` with Windows Build Support, activate it in Unity Hub, then run `./Build-WindowsDevelopment.ps1`, or pass the editor executable with `-UnityEditorPath`. The script makes an isolated copy, omitting `Assets/ThiefAndTheNecklace/Visual` and `Assets/ThiefAndTheNecklace/Tests`, prepares the Bootstrap scene and scenario assets, builds for `StandaloneWindows64`, and copies the player to `Builds/WindowsDevelopment/ThiefAndTheNecklace.exe`. This target uses the offline prototype UI; it is not the newer Visual presentation layer. The Unity log is written to `Production/Logs/windows-development-build.log`. This is a local development build, not a release candidate; its presence does not satisfy GW18's provider, security, multiplayer, platform, or sign-off gates. The build attempt on 2026-10-30 could not produce a player because Unity reported that no valid editor license was available. The full project still has unresolved compile errors in the excluded visual presentation layer and stale EditMode test sources.
 
+## Share the browser proof of idea
+
+Open `Demo/Browser/index.html` directly for the local HTML5 demo. `Builds/ThiefAndTheNecklace-BrowserDemo-v0.1.zip` is packaged with `index.html` at the archive root for an itch.io HTML game upload. The demo runs without a server or external assets. It is a browser adaptation of the offline loop, not a Unity player; the rivals use randomized hidden ballots and do not reason over clues.
+
 ## Validation order
 
 1. Fresh import and compile with the recorded Unity version.

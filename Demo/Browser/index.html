@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b2b">
+  <title>Thief &amp; the Necklace — Browser Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" id="homeButton" aria-label="Return to title">
+        <span class="brand-mark" aria-hidden="true">♛</span>
+        <span><strong>THIEF &amp; THE NECKLACE</strong><small>A royal mystery</small></span>
+      </a>
+      <div class="topbar-right"><span class="demo-pill">BROWSER DEMO</span><button class="quiet-button" id="helpButton" type="button">How to play</button></div>
+    </header>
+    <main id="app" tabindex="-1" aria-live="polite"></main>
+    <footer><span>LOCAL DEMO · NO ACCOUNT NEEDED</span><span>Stories are fictional · build 0.1</span></footer>
+  </div>
+  <dialog id="helpDialog">
+    <form method="dialog" class="dialog-card">
+      <button class="dialog-close" aria-label="Close">×</button>
+      <div class="eyebrow">THE RULES</div>
+      <h2>Read. Discuss. Accuse.</h2>
+      <ol>
+        <li>Read your private role and clue. Keep your card to yourself.</li>
+        <li>Study the public case, review your clue, and question the computer rivals.</li>
+        <li>Cast one secret vote. A tie triggers a runoff between the leaders.</li>
+        <li>Find the Thief to score. If nobody catches them, the Thief earns the escape bonus.</li>
+      </ol>
+      <p class="muted">The rivals use simple simulated votes in this proof-of-idea demo. Their decisions are not a full clue-reasoning AI.</p>
+      <button class="primary-button">Back to the mystery</button>
+    </form>
+  </dialog>
+  <script src="game.js"></script>
+</body>
+</html>
