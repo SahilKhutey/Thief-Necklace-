@@ -47,6 +47,7 @@ namespace ThiefAndTheNecklace
         public string DisplayName;
         public string RoleId;
         public bool IsThief;
+        public bool IsComputer;
         public string PrivateSituation;
         public string PrivateClue;
         public readonly List<string> PrivateClues = new List<string>();

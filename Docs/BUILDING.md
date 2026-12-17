@@ -8,7 +8,7 @@
 
 ## Open and run
 
-Open the repository root as the Unity project through Unity Hub. Sign in and activate a valid Unity Editor license before running batch builds. Allow import/package resolution to finish and inspect Console diagnostics. The project uses an editor initialization path to create a Bootstrap scene/default scenario assets on first open; verify those generated assets before pressing Play. From the main menu, choose 4, 5, or 6 local players and set a match seed (10001 by default) to reproduce the same five-round scenario sequence.
+Open the repository root as the Unity project through Unity Hub. Sign in and activate a valid Unity Editor license before running batch builds. Allow import/package resolution to finish and inspect Console diagnostics. The project uses an editor initialization path to create a Bootstrap scene/default scenario assets on first open; verify those generated assets before pressing Play. The main menu offers solo mode against three computer rivals or pass-and-play for 4–6 local players. Solo rivals cast deterministic randomized hidden ballots; they do not reason over clues. Set a match seed (10001 by default) to reproduce the same five-round scenario sequence.
 
 ## Build a local Windows development player
 

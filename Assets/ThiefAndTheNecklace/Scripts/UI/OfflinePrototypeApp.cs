@@ -48,6 +48,8 @@ namespace ThiefAndTheNecklace
         private int _seed;
         private int _playerCount = DefaultPlayerCount;
         private int _matchSeed = DefaultMatchSeed;
+        private bool _soloMode = true;
+        private System.Random _computerBallotRandom;
         private float _discussionRemaining;
         private int _privatePlayerIndex;
         private bool _secretVisible;
@@ -134,7 +136,15 @@ namespace ThiefAndTheNecklace
             var fallbackId = registry.All.FirstOrDefault(s => s.scenarioId == "ROYAL_NECKLACE_01")?.scenarioId ?? registry.All.First().scenarioId;
             _roundSource = new ProceduralRoundSource(registry, fallbackId);
             _players.Clear();
-            for (var i = 1; i <= _playerCount; i++) _players.Add(new PlayerData("P" + i, i == 1 ? _profileService.Current.displayName : "Player " + i));
+            var matchPlayerCount = _soloMode ? DefaultPlayerCount : _playerCount;
+            for (var i = 1; i <= matchPlayerCount; i++)
+            {
+                var computer = _soloMode && i > 1;
+                _players.Add(new PlayerData("P" + i, i == 1 ? _profileService.Current.displayName : computer ? "Rival " + (i - 1) : "Player " + i)
+                {
+                    IsComputer = computer
+                });
+            }
             _matchId = Guid.NewGuid().ToString("N");
             _matchStartScore = 0;
             _xpAtMatchStart = _profileService.Current.totalXp;
@@ -189,6 +199,8 @@ namespace ThiefAndTheNecklace
             EnterPhase(RoundPhase.Discussion);
             _discussionRemaining = DiscussionDuration;
             _readyForVote.Clear();
+            if (_soloMode)
+                foreach (var player in _players.Where(player => player.IsComputer)) _readyForVote.Add(player.PlayerId);
             _view = View.Discussion;
             Render();
         }
@@ -257,6 +269,20 @@ namespace ThiefAndTheNecklace
             _voterIndex++;
             _ballotVisible = false;
             _selectedTarget = null;
+            if (_soloMode)
+            {
+                var eligibleTargets = _isRunoff ? _runoffCandidates : _players.Select(p => p.PlayerId).ToList();
+                _computerBallotRandom = new System.Random(unchecked(_seed + (_isRunoff ? 104729 : 0)));
+                while (_voterIndex < _players.Count && _players[_voterIndex].IsComputer)
+                {
+                    var computer = _players[_voterIndex];
+                    var targets = eligibleTargets.Where(id => id != computer.PlayerId).ToList();
+                    if (targets.Count == 0) break;
+                    _voteManager.SubmitVote(computer.PlayerId, targets[_computerBallotRandom.Next(targets.Count)],
+                        _players.Select(p => p.PlayerId).ToList(), eligibleTargets);
+                    _voterIndex++;
+                }
+            }
             if (_voterIndex >= _players.Count) ResolveCurrentBallot();
             else Render();
         }
@@ -512,23 +538,39 @@ namespace ThiefAndTheNecklace
             var actions = new VisualElement();
             actions.AddToClassList("tn-menu-actions");
             shell.Add(actions);
+            var modeOptions = new List<string> { "Solo vs computer rivals", "Pass-and-play" };
+            var modeField = new DropdownField("Game mode", modeOptions, _soloMode ? 0 : 1);
+            modeField.style.marginBottom = 10;
+            modeField.style.color = Cream;
+            actions.Add(modeField);
             var playerOptions = new List<string> { "4 players", "5 players", "6 players" };
             Button startButton = null;
+            Label modeSummary = null;
+            Label modeHint = null;
             var playerCountField = new DropdownField("Players", playerOptions, _playerCount - 4);
             playerCountField.style.marginBottom = 10;
             playerCountField.style.color = Cream;
+            playerCountField.SetEnabled(!_soloMode);
             playerCountField.RegisterValueChangedCallback(evt =>
             {
                 _playerCount = Mathf.Clamp(int.Parse(evt.newValue.Substring(0, 1)), 4, 6);
-                if (startButton != null) startButton.text = "BEGIN LOCAL MATCH · " + _playerCount + " PLAYERS";
+                if (startButton != null) startButton.text = GetStartMatchLabel();
             });
             actions.Add(playerCountField);
+            modeField.RegisterValueChangedCallback(evt =>
+            {
+                _soloMode = evt.newValue == modeOptions[0];
+                playerCountField.SetEnabled(!_soloMode);
+                if (startButton != null) startButton.text = GetStartMatchLabel();
+                if (modeSummary != null) modeSummary.text = GetModeSummary();
+                if (modeHint != null) modeHint.text = GetModeHint();
+            });
             var seedField = new IntegerField("Match seed") { value = _matchSeed };
             seedField.style.marginBottom = 14;
             seedField.style.color = Cream;
             seedField.RegisterValueChangedCallback(evt => _matchSeed = evt.newValue);
             actions.Add(seedField);
-            startButton = VisualComponents.Button("BEGIN LOCAL MATCH · " + _playerCount + " PLAYERS", () =>
+            startButton = VisualComponents.Button(GetStartMatchLabel(), () =>
             {
                 _audioService?.PlayCue("ui_confirm");
                 StartMatch();
@@ -555,10 +597,24 @@ namespace ThiefAndTheNecklace
             var rule = new VisualElement();
             rule.AddToClassList("tn-menu-rule");
             shell.Add(rule);
-            shell.Add(VisualComponents.Text("PASS-AND-PLAY · FIVE ROUNDS · THREE-MINUTE DISCUSSION", "tn-caption"));
+            modeSummary = VisualComponents.Text(GetModeSummary(), "tn-caption");
+            shell.Add(modeSummary);
             shell.Add(VisualComponents.Text("Online rooms are not connected in this build.", "tn-caption"));
-            shell.Add(VisualComponents.Text("Use the private handoff between secrets so other players cannot see your role or clues.", "tn-caption"));
+            modeHint = VisualComponents.Text(GetModeHint(), "tn-caption");
+            shell.Add(modeHint);
         }
+
+        private string GetStartMatchLabel() => _soloMode
+            ? "BEGIN SOLO MATCH · 3 RIVALS"
+            : "BEGIN LOCAL MATCH · " + _playerCount + " PLAYERS";
+
+        private string GetModeSummary() => _soloMode
+            ? "SOLO VS 3 COMPUTER RIVALS · FIVE ROUNDS · HIDDEN BALLOTS"
+            : "PASS-AND-PLAY · FIVE ROUNDS · THREE-MINUTE DISCUSSION";
+
+        private string GetModeHint() => _soloMode
+            ? "Computer rivals use simple simulated ballots in this proof-of-idea mode."
+            : "Use the private handoff between secrets so other players cannot see your role or clues.";
 
         private void RenderIntro()
         {
@@ -568,7 +624,9 @@ namespace ThiefAndTheNecklace
             AddScenarioIllustration(_content);
             AddCard(_content, "THE INCIDENT", _currentScenario.publicDescription);
             AddText(_content, "The Royal Palace\nBanquet Hall · Royal Chamber · Treasury · East Corridor · West Gate · Garden", 17, Parchment, false);
-            AddText(_content, "A private role and clue will be handed to each player in turn. Keep them secret.", 15, Cream, false);
+            AddText(_content, _soloMode
+                ? "You are the only human player. Read your secret, then reconstruct the night and identify the Thief."
+                : "A private role and clue will be handed to each player in turn. Keep them secret.", 15, Cream, false);
             AddButton(_content, "BEGIN PRIVATE ROLE HANDOFF", BeginPrivateReveal, true);
         }
 
@@ -576,7 +634,11 @@ namespace ThiefAndTheNecklace
         {
             var player = _players[_privatePlayerIndex];
             AddTitle(_content, "PRIVATE HANDOFF");
-            AddCard(_content, _returnToDiscussionAfterPrivateReview ? "PRIVATE REVIEW" : "PASS THE DEVICE", _returnToDiscussionAfterPrivateReview ? "Only " + player.DisplayName + " should read this card." : "Hand the screen to " + player.DisplayName + ". Other players should look away, then reveal their card.");
+            var instruction = _returnToDiscussionAfterPrivateReview
+                ? "Only " + player.DisplayName + " should read this card."
+                : _soloMode ? "This secret belongs to you. The computer rivals keep their own private roles."
+                : "Hand the screen to " + player.DisplayName + ". Other players should look away, then reveal their card.";
+            AddCard(_content, _returnToDiscussionAfterPrivateReview ? "PRIVATE REVIEW" : _soloMode ? "YOUR SECRET" : "PASS THE DEVICE", instruction);
             if (!_secretVisible)
             {
                 AddButton(_content, "REVEAL " + player.DisplayName + "'S CARD", () => { _secretVisible = true; Render(); }, true);
@@ -599,7 +661,7 @@ namespace ThiefAndTheNecklace
                     Render();
                 }, true);
             }
-            else if (_privatePlayerIndex + 1 < _players.Count)
+            else if (!_soloMode && _privatePlayerIndex + 1 < _players.Count)
             {
                 AddButton(_content, "HIDE & PASS TO " + _players[_privatePlayerIndex + 1].DisplayName.ToUpperInvariant(), () =>
                 {
@@ -608,7 +670,7 @@ namespace ThiefAndTheNecklace
                     Render();
                 }, true);
             }
-            else AddButton(_content, "HIDE ALL CARDS & BEGIN DISCUSSION", BeginDiscussion, true);
+            else AddButton(_content, _soloMode ? "HIDE YOUR SECRET & BEGIN DISCUSSION" : "HIDE ALL CARDS & BEGIN DISCUSSION", BeginDiscussion, true);
         }
 
         private void RenderDiscussion()
@@ -639,7 +701,7 @@ namespace ThiefAndTheNecklace
             if (_messages.Count == 0) transcript.Add(NewLabel("No messages yet. Start with: Where were you?", 14, Parchment, false));
             _content.Add(transcript);
 
-            _speakerField = new DropdownField("Speaking as", _players.Select(p => p.DisplayName).ToList(), 0);
+            _speakerField = new DropdownField("Speaking as", _players.Where(p => !_soloMode || !p.IsComputer).Select(p => p.DisplayName).ToList(), 0);
             _speakerField.style.marginBottom = 8;
             _content.Add(_speakerField);
             _chatInput = new TextField("Message");
@@ -652,8 +714,10 @@ namespace ThiefAndTheNecklace
             AddCard(_content, "PRIVATE REVIEW", "Your role, situation, and clue remain available to review locally after discussion starts.");
             AddButton(_content, "MY ROLE & CLUE", () => ShowPrivateReminder(), false);
             AddSection(_content, "READY FOR THE VOTE · " + _readyForVote.Count + "/" + _players.Count);
-            AddText(_content, "Choose a speaker above, then mark them ready. When everyone agrees, voting begins early; otherwise the timer starts it.", 13, Parchment, false);
-            AddButton(_content, "MARK SELECTED PLAYER READY", MarkReadyForVote, false);
+            AddText(_content, _soloMode
+                ? "The computer rivals are ready. End the discussion when you are ready to cast your ballot."
+                : "Choose a speaker above, then mark them ready. When everyone agrees, voting begins early; otherwise the timer starts it.", 13, Parchment, false);
+            AddButton(_content, _soloMode ? "END DISCUSSION & VOTE" : "MARK SELECTED PLAYER READY", MarkReadyForVote, false);
         }
 
         private void ShowPrivateReminder()
@@ -965,6 +1029,7 @@ namespace ThiefAndTheNecklace
         private void RenderHowToPlay()
         {
             AddTitle(_content, "HOW TO PLAY");
+            AddCard(_content, "SOLO PROOF OF IDEA", "Play as one human against three computer rivals. Their secret ballots are simple and randomized; pass-and-play remains available for a group.");
             AddCard(_content, "1 · READ YOUR SECRET", "Learn your role, private situation, and clue. Keep them private until the reveal.");
             AddCard(_content, "2 · RECONSTRUCT THE NIGHT", "Share what you know, ask where and when, and compare stories for corroboration or contradictions.");
             AddCard(_content, "3 · VOTE", "Each player secretly votes for another player. A tied ballot goes to a revote among the leaders.");
