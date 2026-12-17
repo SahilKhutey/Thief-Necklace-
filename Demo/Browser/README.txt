@@ -1,10 +1,12 @@
 THIEF & THE NECKLACE — BROWSER DEMO 0.1
 
 PLAY LOCALLY
-Open index.html in a current desktop or mobile browser. No install, account, server, or internet connection is required.
+Open ThiefAndTheNecklace.html for the easiest launch. It is a single file with the game and styling included, so there are no companion files to lose. No install, account, server, or internet connection is required.
+
+To rebuild the share files after editing the source, run Package-BrowserDemo.ps1 in PowerShell. It creates the standalone HTML and the itch.io ZIP under Builds.
 
 ITCH.IO HTML5 PACKAGE
-Upload the ZIP from Builds/ThiefAndTheNecklace-BrowserDemo-v0.1.zip as an HTML game and mark the ZIP as playable in the browser. The ZIP has index.html at its root and contains every required file.
+Upload Builds/ThiefAndTheNecklace-BrowserDemo-v0.2.zip as an HTML game and mark the ZIP as playable in the browser. The ZIP has index.html at its root and contains every required file.
 
 HOW TO PLAY
 1. Start a five-case match. Use a numeric seed to replay the same match.

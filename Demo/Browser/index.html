@@ -16,7 +16,9 @@
       </a>
       <div class="topbar-right"><span class="demo-pill">BROWSER DEMO</span><button class="quiet-button" id="helpButton" type="button">How to play</button></div>
     </header>
-    <main id="app" tabindex="-1" aria-live="polite"></main>
+    <main id="app" tabindex="-1" aria-live="polite">
+      <section class="panel"><div class="hero"><div class="crest">♛</div><div class="eyebrow">A FIVE-ROUND SOCIAL DEDUCTION DEMO</div><h1>Loading the<br><span style="color:var(--gold2)">royal mystery…</span></h1><p>If this message stays here, refresh the page. A startup error will be shown below if a game file failed to load.</p></div></section>
+    </main>
     <footer><span>LOCAL DEMO · NO ACCOUNT NEEDED</span><span>Stories are fictional · build 0.1</span></footer>
   </div>
   <dialog id="helpDialog">
@@ -34,6 +36,24 @@
       <button class="primary-button">Back to the mystery</button>
     </form>
   </dialog>
+  <script>
+    window.addEventListener("error", function (event) {
+      const app = document.getElementById("app");
+      if (!app) return;
+      const panel = document.createElement("section");
+      panel.className = "panel content-card";
+      const title = document.createElement("h1");
+      title.textContent = "The mystery could not start";
+      const detail = document.createElement("p");
+      detail.className = "muted";
+      detail.textContent = event.message || "A required game file could not be loaded. Reopen the standalone HTML or extract the complete ZIP.";
+      const help = document.createElement("p");
+      help.className = "muted";
+      help.textContent = "For the extracted version, keep index.html, game.js, and style.css together in the same folder.";
+      panel.append(title, detail, help);
+      app.replaceChildren(panel);
+    }, true);
+  </script>
   <script src="game.js"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ Install Unity Editor `6000.3.0f1` with Windows Build Support, activate it in Uni
 
 ## Share the browser proof of idea
 
-Open `Demo/Browser/index.html` directly for the local HTML5 demo. `Builds/ThiefAndTheNecklace-BrowserDemo-v0.1.zip` is packaged with `index.html` at the archive root for an itch.io HTML game upload. The demo runs without a server or external assets. It is a browser adaptation of the offline loop, not a Unity player; the rivals use randomized hidden ballots and do not reason over clues.
+Open `Demo/Browser/ThiefAndTheNecklace.html` for the local HTML5 demo. It is a single file with the styles and game code embedded. Run `Demo/Browser/Package-BrowserDemo.ps1` in PowerShell to regenerate that file and create `Builds/ThiefAndTheNecklace-BrowserDemo-v0.2.html` plus `Builds/ThiefAndTheNecklace-BrowserDemo-v0.2.zip`. The ZIP has `index.html` at its root for an itch.io HTML game upload. The demo runs without a server or external assets and shows startup errors in the page. It is a browser adaptation of the offline loop, not a Unity player; the rivals use randomized hidden ballots and do not reason over clues.
 
 ## Validation order
 
